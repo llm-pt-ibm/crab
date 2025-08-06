@@ -65,16 +65,11 @@ class CrabBenchmarkV0(Experiment):
         for env in ob_prompt:
             if env == "root":
                 continue
-            screenshot = observation[env]["screenshot"]
+            # screenshot = observation[env]["screenshot"]  # Remove screenshot original
             marked_screenshot, _ = ob_prompt[env]["screenshot"]
             result_prompt[env] = [
-                (f"Here is the current screenshot of {env}:", MessageType.TEXT),
-                (screenshot, MessageType.IMAGE_JPG_BASE64),
-                (
-                    f"Here is the screenshot with element labels of {env}:",
-                    MessageType.TEXT,
-                ),
-                (marked_screenshot, MessageType.IMAGE_JPG_BASE64),
+                (f"Here is the current screenshot with element labels of {env}:", MessageType.TEXT),
+                (marked_screenshot, MessageType.IMAGE_JPG_BASE64),  # Apenas imagem com labels
             ]
         return result_prompt
 
@@ -183,6 +178,18 @@ if __name__ == "__main__":
         default="EMPTY",
     )
     parser.add_argument(
+        "--model-project-id",
+        type=str,
+        help="Project ID for IBM Vision Model",
+        default="EMPTY",
+    )
+    parser.add_argument(
+        "--url",
+        type=str,
+        help="URL that the server is running on IBM Cloud",
+        default="EMPTY",
+    )
+    parser.add_argument(
         "--loglevel",
         type=str,
         help="logger level, debug, info, warning, or error",
@@ -260,6 +267,16 @@ if __name__ == "__main__":
             history_messages_len=args.history_messages_len,
             base_url=args.model_base_url,
             api_key=args.model_api_key,
+        )
+    elif args.model == "granite-vision":
+        model = BackendModelConfig(
+            model_class="ibm",
+            model_name="ibm/granite-vision-3-2-2b",
+            json_structre_output=False,
+            history_messages_len=args.history_messages_len,
+            api_key=args.model_api_key,
+            project_id=args.model_project_id,
+            url = args.url
         )
     else:
         print("Unsupported model: ", args.model)

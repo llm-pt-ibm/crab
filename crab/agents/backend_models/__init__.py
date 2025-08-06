@@ -16,6 +16,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
+from crab.agents.backend_models.ibm_model import IBMVisionModel
 from crab.core.backend_model import BackendModel
 
 from .camel_model import CamelModel
@@ -25,7 +26,7 @@ from .openai_model import OpenAIModel, OpenAIModelJSON, SGlangOpenAIModelJSON
 
 
 class BackendModelConfig(BaseModel):
-    model_class: Literal["openai", "claude", "gemini", "camel", "sglang"]
+    model_class: Literal["openai", "claude", "gemini", "camel", "sglang", "ibm"]
     """Specify the model class to be used. Different model classese use different
     APIs.
     """
@@ -62,7 +63,12 @@ class BackendModelConfig(BaseModel):
 
     api_key: str | None = None
     """Specify the API key to be used. Only used in OpenAI and SGLang currently."""
+    
+    project_id: str | None = None
+    """Specify the project ID for IBM Vision Model. Only used in IBMVisionModel."""
 
+    url: str | None = None
+    """Specify the URL that the server is running on IBM Cloud. Only used in IBMVision."""
 
 def create_backend_model(model_config: BackendModelConfig) -> BackendModel:
     match model_config.model_class:
@@ -129,6 +135,15 @@ def create_backend_model(model_config: BackendModelConfig) -> BackendModel:
                 parameters=model_config.parameters,
                 history_messages_len=model_config.history_messages_len,
                 tool_call_required=model_config.tool_call_required,
+            )
+        case "ibm":
+            return IBMVisionModel(
+                model_id=model_config.model_name,
+                project_id=model_config.project_id,
+                api_key=model_config.api_key,
+                history_messages_len=model_config.history_messages_len,
+                tool_call_required=model_config.tool_call_required,
+                url=model_config.url,
             )
         case _:
             raise ValueError(f"Unsupported model name: {model_config.model_name}")
